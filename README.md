@@ -61,8 +61,8 @@ the keys that fit.
 
 The keys follow the shared keymap of the thurbox look mods. `alt+v` is the only
 global chord; every other key works while the cards have focus. All of them are
-declared in the pane, so `ui.json` `bindings` can rebind them, and the command
-palette (`ctrl+space`, keys view) lists every action.
+declared in the pane, so `ui.json` `bindings` can rebind them, and thurbox's
+`Ctrl+P` palette lists every action.
 
 | Key | What it does | Scope |
 |---|---|---|
