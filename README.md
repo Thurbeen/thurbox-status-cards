@@ -6,8 +6,7 @@ stays one key away.
 
 ![Sessions as cards grouped by what needs you](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.gif)
 
-[Demo video (MP4)](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.mp4),
-recorded with `demo/record.sh`.
+[Demo video (MP4)](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.mp4)
 
 ## Install
 
@@ -18,7 +17,7 @@ thurbox-cli mod check
 
 `thurbox-cli mod update` fetches a newer version.
 
-You do not edit `layout.lua`: the cards share the session column with the tree.
+You do not edit `layout.lua`.
 `mod check` passes with two warnings. The pane handles `on_click`, and
 `10_sessions.lua` has no pill of its own; `t` reaches it.
 
@@ -60,7 +59,7 @@ rebind them in `ui.json` `bindings`.
 | `s` | start a stopped session |
 | `p` | pause a running session |
 | `a` | keep a session from pausing when idle, or let it pause again |
-| `R` | restart a session |
+| `R` | restart a session on its conversation |
 | `t` | show the session tree |
 | `esc` | go back to the previous pane |
 
@@ -78,6 +77,7 @@ Palette actions (`Ctrl+P`): `status-cards.switch`, `status-cards.next`,
 Mouse:
 
 - The **Cards** pill does what `alt+v` does.
+- The card under the pointer is highlighted.
 - A click selects a card; a double click opens it.
 - A right click on a card opens the session menu: Open, Rename, Open in
   editor, Start, Pause, Keep alive, Restart, Restart fresh and Delete, plus
@@ -107,7 +107,7 @@ The column shows the tree again.
   not loaded".
 - No capabilities. The pane reads the session list and metrics thurbox
   publishes, and listens for the `focus.pane` event.
-- Linux and macOS.
+- Linux and macOS. Only Linux is tested.
 
 ## Develop
 
