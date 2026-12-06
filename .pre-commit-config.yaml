@@ -1,0 +1,21 @@
+repos:
+  - repo: local
+    hooks:
+      - id: stylua
+        name: stylua
+        entry: stylua --check .
+        language: system
+        pass_filenames: false
+        files: \.lua$
+      - id: selene
+        name: selene
+        entry: selene .
+        language: system
+        pass_filenames: false
+        files: \.lua$
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh demo/record.sh
+        language: system
+        pass_filenames: false
+        files: \.sh$
