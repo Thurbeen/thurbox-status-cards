@@ -15,8 +15,7 @@ as cards grouped by what each session needs. Read README.md first.
 - The pane declares no capability. It acts on a session only by handing the
   action to the session tree (`sessions.*`), so the tree's confirmations apply.
 - Theme roles only, and `pure = true`.
-- Keys follow the shared keymap of the thurbox look mods: one global chord,
-  `alt+v`; every other key is scoped to the cards. Every action has a palette
+- One global chord, `alt+v`; every other key is scoped to the cards. Every action has a palette
   command.
 - Fields keep fixed columns, and the glyph, name and headers use the session
   tree's columns. `tests/e2e/cards.sh` checks both.

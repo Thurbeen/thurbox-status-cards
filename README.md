@@ -119,7 +119,7 @@ Reads:
 | Input | Shape |
 | --- | --- |
 | Settings | none |
-| `thurbox.sessions` | each session's `id`, `status`, `status_since_ms`, `activity`, `state_why`, `notification`, `keep_alive`, and `host`, `repo` and `repos`, which set the columns the session tree uses |
+| `thurbox.sessions` | each session's `id`, `name`, `status`, `status_source`, `status_since_ms`, `activity`, `state_why`, `notification`, `keep_alive`, and `host`, `repo` and `repos`, which set the columns the session tree uses |
 | `thurbox.metrics.sessions[id].agent.context_used_percent` | number, shown as `ctx` |
 | `thurbox.hover`, `thurbox.focus`, `thurbox.registry.keys`, `.commands` | thurbox's own snapshot |
 | Event `focus.pane` | `payload.to`, the pane that took focus |
