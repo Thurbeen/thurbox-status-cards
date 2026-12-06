@@ -278,6 +278,11 @@ for name, chord in {
     assert chord in (ours[name].get("chords") or []), f"{name} is not bound to {chord}"
     assert ours[name].get("description"), f"{name} has no description"
 assert "status-cards.density" not in ours, "the density action is still declared"
+for name, words in {
+    "status-cards.keep_alive": "or let it pause again",
+    "status-cards.restart": "on its conversation",
+}.items():
+    assert words in ours[name].get("description", ""), f"{name} says '{ours[name].get('description')}'"
 PY
 
 log "install and remove from git"

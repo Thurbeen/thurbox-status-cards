@@ -662,10 +662,15 @@ return {
     {
       key = "a",
       action = NAME .. ".keep_alive",
-      desc = "keep a session from pausing when idle",
+      desc = "keep a session from pausing when idle, or let it pause again",
       group = "Cards",
     },
-    { key = "R", action = NAME .. ".restart", desc = "restart a session", group = "Cards" },
+    {
+      key = "R",
+      action = NAME .. ".restart",
+      desc = "restart a session on its conversation",
+      group = "Cards",
+    },
     { key = "t", action = NAME .. ".tree", desc = "show the session tree", group = "Cards" },
     {
       key = "esc",
@@ -694,8 +699,11 @@ return {
     { action = NAME .. ".next_attention", desc = "select the next session that needs you" },
     { action = NAME .. ".start", desc = "start the selected stopped session" },
     { action = NAME .. ".pause", desc = "pause the selected running session" },
-    { action = NAME .. ".keep_alive", desc = "keep the selected session from pausing when idle" },
-    { action = NAME .. ".restart", desc = "restart the selected session" },
+    {
+      action = NAME .. ".keep_alive",
+      desc = "keep the selected session from pausing when idle, or let it pause again",
+    },
+    { action = NAME .. ".restart", desc = "restart the selected session on its conversation" },
     { action = NAME .. ".tree", desc = "show the session tree in the session column" },
     { action = NAME .. ".leave", desc = "leave the status cards" },
   },

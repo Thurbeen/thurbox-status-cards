@@ -18,8 +18,9 @@ thurbox-cli mod check
 `thurbox-cli mod update` fetches a newer version.
 
 You do not edit `layout.lua`.
-`mod check` passes with two warnings. The pane handles `on_click`, and
-`10_sessions.lua` has no pill of its own; `t` reaches it.
+`mod check` passes with a warning that `10_sessions.lua` has no pill of its
+own; `t` reaches it. thurbox 3.38.0 also warns that the pane handles
+`on_click`.
 
 ## What it shows
 
@@ -41,7 +42,8 @@ Each card is one row:
   age counts from the change the cards saw.
 
 A card slides to its new group when its state changes, and pulses for two
-seconds. The bottom border shows the keys that fit.
+seconds. The bottom border shows the `n`, `t` and `esc` keys, as many as
+fit.
 
 ## Keys and palette actions
 
@@ -80,8 +82,9 @@ Mouse:
 - The card under the pointer is highlighted.
 - A click selects a card; a double click opens it.
 - A right click on a card opens the session menu: Open, Rename, Open in
-  editor, Start, Pause, Keep alive, Restart, Restart fresh and Delete, plus
-  the entries other mods add through `store["sessions.menu_extra"]`.
+  editor, Start, Pause, Keep alive (Stop keeping alive on a session kept
+  alive), Restart, Restart fresh and Delete, plus the entries listed in
+  `store["sessions.menu_extra"]`.
 - A right click on empty space offers New session and Show the tree.
 
 The session tree's global keys act on the selected card.
@@ -152,6 +155,7 @@ exposes no file or CLI.
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
 | `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh` | The scripts are sound |
+| `tests/independence.sh` | No other mod is required or linked, and this README has its Interface |
 | `tests/e2e/cards.sh` | The pane works in a real thurbox with real Fleet sessions, and installs and removes from git |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/` for a release |
 
