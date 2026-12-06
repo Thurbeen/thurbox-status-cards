@@ -4,9 +4,9 @@ The [thurbox](https://github.com/Thurbeen/thurbox) session column as cards,
 grouped by what each session needs from you. The session tree stays one key
 away.
 
-![Sessions as cards grouped by what needs you](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.0/demo.gif)
+![Sessions as cards grouped by what needs you](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.gif)
 
-[Demo video (MP4)](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.0/demo.mp4)
+[Demo video (MP4)](https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.mp4)
 
 ## Install and remove
 
@@ -79,6 +79,11 @@ declared in the pane, so `ui.json` `bindings` can rebind them, and thurbox's
 | `t` | show the session tree | cards |
 | `esc` | back to the pane you came from | cards |
 
+The column keeps the view you chose. After `t`, the tree stays through new,
+deleted and changing sessions, and `ctrl+h` or `ctrl+l` back into the column
+returns to the tree, until `alt+v` brings the cards back. thurbox does not
+store the choice, so a restart opens the cards.
+
 The **Cards** pill in the action band does what `alt+v` does. A right click on
 a card opens the session menu: open, rename, editor, start, pause, keep alive,
 restart, restart fresh and delete, plus the entries other mods add through
@@ -90,7 +95,8 @@ opens it. The tree's global keys still act on the card you selected.
 ## Capabilities
 
 None. The pane declares no `run`, `files`, `sessions` or `program` capability.
-It reads the session list and the metrics thurbox already publishes. It hands
+It reads the session list and the metrics thurbox already publishes, and it
+listens for the `focus.pane` event, which needs no grant. It hands
 each session action to the session tree, which asks you to confirm a pause, a
 restart or a delete as it always does. If the tree is turned off, `t` and the
 forwarded keys say "the session tree is not loaded" and do nothing.

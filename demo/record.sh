@@ -47,6 +47,10 @@ drive() {
   sleep 2
   send t
   sleep 3
+  send C-l
+  sleep 2
+  send C-h
+  sleep 3
   send M-v
 }
 
@@ -70,7 +74,7 @@ Type "exec bash '$ROOT/start.sh'"
 Enter
 Sleep 4s
 Show
-Sleep 30s
+Sleep 35s
 TAPE
 drive &
 DRIVER=$!

@@ -1,11 +1,11 @@
 name = "status-cards"
 description = "The session column as cards grouped by what needs you, with the tree one key away"
-version = "v0.1.0"
+version = "v0.1.1"
 requires_thurbox = ">=3.38.0"
 pane = { source = "plugins/05_status-cards.lua", path = "mods/05_status-cards.lua" }
 
 [gallery]
-media = "https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.0/demo.gif"
+media = "https://github.com/Thurbeen/thurbox-status-cards/releases/download/v0.1.1/demo.gif"
 media_alt = "Sessions as one-line rows grouped into Needs you, Working and Idle; the row under the pointer lights up, a blocked session slides to Needs you, t shows the tree and alt+v brings the cards back"
 platforms = ["Linux", "macOS"]
 notes = "Keys: alt+v opens the cards and leaves them; in the cards j/k, g/G, pageup/pagedown, enter, n, s, p, a, R, t and esc. No capabilities. Needs the shipped session tree (mods/10_sessions.lua) and thurbox 3.38.0 or later."

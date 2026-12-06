@@ -594,6 +594,7 @@ local function leave()
 end
 
 local function enter()
+  state.column = NAME
   command("focus", { text = NAME })
 end
 
@@ -601,7 +602,14 @@ local function show_tree()
   if tree_missing() then
     return
   end
+  state.column = TREE
   command("focus", { text = TREE })
+end
+
+local function return_to_chosen_tree(focused_pane)
+  if focused_pane == NAME and state.column == TREE and declared(TREE_OPEN) then
+    command("focus", { text = TREE })
+  end
 end
 
 local function open_pane_menu(hit)
@@ -621,6 +629,7 @@ return {
   order = 5,
   focusable = true,
   pure = true,
+  events = { "focus.pane" },
 
   keys = {
     { key = "j", action = NAME .. ".next", desc = "next card", group = "Cards" },
@@ -765,6 +774,12 @@ return {
     end
     open_menu_for(cards[at], hit)
     return true
+  end,
+
+  on_event = function(name, payload)
+    if name == "focus.pane" then
+      return_to_chosen_tree(payload.to)
+    end
   end,
 
   on_action = function(action, args)
