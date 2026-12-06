@@ -29,6 +29,7 @@ as cards grouped by what each session needs. Read README.md first.
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays in the sandbox |
 | `tests/e2e/cards.sh` | The pane in a real thurbox with real Fleet sessions |
+| `tests/independence.sh` | No other mod is named or reached, and README.md has its Interface |
 
 The e2e runs under a throwaway HOME. Inside a thurbox session,
 `THURBOX_CONFIG_DIR` points at the real config; the script unsets it and

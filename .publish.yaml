@@ -13,7 +13,8 @@ gate:
     run:
       - selene .
       - stylua --check .
-      - shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh demo/record.sh
+      - shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh
+      - tests/independence.sh
     fix: stylua .
   - name: e2e
     run:
