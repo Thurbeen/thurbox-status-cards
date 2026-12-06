@@ -30,6 +30,7 @@ THURBOX="$(bin thurbox)" || die "thurbox not found"
 THURBOX_CLI="$(bin thurbox-cli)" || die "thurbox-cli not found"
 FLEET="$(bin fleet)" || die "fleet not found"
 RUNTIME_MUX="$(bin runtime-mux)" || die "runtime-mux not found"
+WORKSPACE_GIT="$(bin workspace-git)" || die "workspace-git not found"
 for tool in tmux python3 git; do
   command -v "$tool" >/dev/null || die "$tool not found"
 done
@@ -43,7 +44,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$TMUX_TMPDIR"
 BIN="$ROOT/bin"
 mkdir -p "$BIN"
-for tool in "$THURBOX" "$THURBOX_CLI" "$FLEET" "$RUNTIME_MUX"; do ln -s "$tool" "$BIN/"; done
+for tool in "$THURBOX" "$THURBOX_CLI" "$FLEET" "$RUNTIME_MUX" "$WORKSPACE_GIT"; do ln -s "$tool" "$BIN/"; done
 export PATH="$BIN:$PATH"
 SOCKET="status-cards-e2e"
 FLEET_PID=""

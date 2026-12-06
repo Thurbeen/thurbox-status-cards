@@ -113,8 +113,8 @@ The check passes. It prints two warnings, and neither one is an error:
 | `tests/e2e/cards.sh` | Grouping, column alignment (also against the tree), the keymap, the hover highlight, click and double click, the palette listing, and install and remove from git, in a real thurbox with real Fleet sessions |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/`, for a release |
 
-The e2e needs tmux, git, python3, and `thurbox`, `thurbox-cli`, `fleet` and
-`runtime-mux` from the thurbox release CI pins (`THURBOX_BIN=<dir>` names
+The e2e needs tmux, git, python3, and `thurbox`, `thurbox-cli`, `fleet`,
+`runtime-mux` and `workspace-git` from the thurbox release CI pins (`THURBOX_BIN=<dir>` names
 their directory). It runs under a throwaway HOME.
 
 ## License

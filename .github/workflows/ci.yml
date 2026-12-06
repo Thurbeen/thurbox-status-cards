@@ -51,7 +51,7 @@ jobs:
           curl -sSfL -o "$archive" "$base/$archive"
           curl -sSfL -o sums.txt "$base/thurbox-${THURBOX_TAG#v}-sha256sums.txt"
           grep "  $archive\$" sums.txt | sha256sum -c -
-          tar xzf "$archive" thurbox thurbox-cli fleet runtime-mux
+          tar xzf "$archive" thurbox thurbox-cli fleet runtime-mux workspace-git
           ./thurbox-cli version --json
       - name: Cards group, align, follow the keymap, install and remove from git
         run: THURBOX_BIN="$RUNNER_TEMP/bin" tests/e2e/cards.sh
