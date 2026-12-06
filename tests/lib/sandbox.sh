@@ -50,6 +50,20 @@ trap cleanup EXIT INT TERM
 
 capture() { tmux -L "$SOCKET" capture-pane -p -t cards; }
 send() { tmux -L "$SOCKET" send-keys -t cards "$@"; }
+pointer() { tmux -L "$SOCKET" send-keys -t cards -l "$(printf '\033[<35;%d;%dM' "$1" "$2")"; }
+card_cells() {
+  capture | python3 -c '
+import sys
+frame = sys.stdin.read().split("\n")
+top = next(i for i, l in enumerate(frame) if "Sessions" in l)
+left = frame[top].index(frame[top].lstrip()[0])
+for y, line in enumerate(frame[top + 1:], top + 1):
+    body = line[left + 1:]
+    if sys.argv[1] in body:
+        print(left + 1, y, body[0].strip() or "blank", left + 1 + body.index(sys.argv[1]))
+        break
+' "$1"
+}
 focused() {
   thurbox-cli ui state --json | python3 -c 'import json, sys; print(json.load(sys.stdin).get("focused_pane") or "")'
 }

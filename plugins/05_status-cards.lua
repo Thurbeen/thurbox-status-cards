@@ -47,6 +47,8 @@ local PULSE_HZ = 4
 local PULSE_BRIGHT = 0.35
 local PULSE_DIM = 0.12
 local RULE_TINT = 0.35
+local HOVER_TINT = 0.14
+local CARD_ROLE = "row"
 local HINT_MARGIN = 2
 
 local SESSION_MENU = {
@@ -216,9 +218,20 @@ local function doing(session)
   return session.activity or session.state_why or session.status
 end
 
-local function marker(selected)
+local function hovered_card()
+  local hover = thurbox.hover
+  if type(hover) ~= "table" or hover.role ~= CARD_ROLE then
+    return nil
+  end
+  return hover.id
+end
+
+local function marker(selected, hovered)
   if selected then
     return { text = "▌", style = { fg = theme.accent } }
+  end
+  if hovered then
+    return { text = "▏", style = { fg = theme.text } }
   end
   return { text = " " }
 end
@@ -310,13 +323,13 @@ local function padded(text, columns)
   return shown .. string.rep(" ", math.max(0, columns - widgets.len(shown)))
 end
 
-local function row_line(session, group, ctx, selected, columns)
+local function row_line(session, group, ctx, selected, hovered, columns)
   local status =
     ui.status(session.status, ctx.elapsed, ui.printing(session.id), session.status_source)
   local lead = string.rep(" ", columns.lead - GLYPH_GAP) .. status.glyph
   lead = lead .. string.rep(" ", math.max(0, columns.lead - widgets.len(lead)))
   local spans = {
-    marker(selected),
+    marker(selected, hovered),
     { text = lead, style = { fg = status.color } },
     { text = padded(session.name, columns.name), style = { fg = theme.text, bold = true } },
   }
@@ -345,6 +358,7 @@ local function header_line(group, count, width, columns)
 end
 
 local function layout(members, ctx, width, selected_id)
+  local hovered_id = hovered_card()
   local rows = {}
   local y = 0
   local columns = columns_for(width)
@@ -358,9 +372,16 @@ local function layout(members, ctx, width, selected_id)
       y = y + 1
       for _, session in ipairs(sessions) do
         local selected = session.id == selected_id
-        local lines = { row_line(session, group, ctx, selected, columns) }
-        rows[#rows + 1] =
-          { y = y, lines = lines, session = session, group = group, selected = selected }
+        local hovered = not selected and session.id == hovered_id
+        local lines = { row_line(session, group, ctx, selected, hovered, columns) }
+        rows[#rows + 1] = {
+          y = y,
+          lines = lines,
+          session = session,
+          group = group,
+          selected = selected,
+          hovered = hovered,
+        }
         y = y + 1
       end
     end
@@ -377,8 +398,18 @@ local function pulse_bg(row, now)
   return theme.tint(theme.role(row.group.role), bright and PULSE_BRIGHT or PULSE_DIM)
 end
 
+local function card_bg(row, now)
+  if row.selected then
+    return theme.role("selection_bg")
+  end
+  if row.hovered then
+    return theme.tint(theme.text, HOVER_TINT) or theme.role("border_unfocused")
+  end
+  return pulse_bg(row, now)
+end
+
 local function card_spans(row, spans, now)
-  local bg = row.selected and theme.role("selection_bg") or pulse_bg(row, now)
+  local bg = card_bg(row, now)
   local decorated = {}
   for index, span in ipairs(spans) do
     local style = {}
@@ -389,7 +420,7 @@ local function card_spans(row, spans, now)
     if row.selected and style.fg == theme.muted then
       style.fg = theme.role("selection_fg")
     end
-    decorated[index] = { text = span.text, style = style, id = row.session.id, role = "row" }
+    decorated[index] = { text = span.text, style = style, id = row.session.id, role = CARD_ROLE }
   end
   return decorated
 end

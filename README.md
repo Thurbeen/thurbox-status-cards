@@ -82,7 +82,9 @@ declared in the pane, so `ui.json` `bindings` can rebind them, and thurbox's
 The **Cards** pill in the action band does what `alt+v` does. A right click on
 a card opens the session menu: open, rename, editor, start, pause, keep alive,
 restart, restart fresh and delete, plus the entries other mods add through
-`store["sessions.menu_extra"]`. A click selects a card, and a double click
+`store["sessions.menu_extra"]`. The card under the pointer is
+highlighted in a colour apart from the selected card's, and the highlight
+clears when the pointer leaves. A click selects a card, and a double click
 opens it. The tree's global keys still act on the card you selected.
 
 ## Capabilities
@@ -108,7 +110,7 @@ The check passes. It prints two warnings, and neither one is an error:
 | Command | Proves |
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
-| `tests/e2e/cards.sh` | Grouping, column alignment (also against the tree), the keymap, the palette listing, and install and remove from git, in a real thurbox with real Fleet sessions |
+| `tests/e2e/cards.sh` | Grouping, column alignment (also against the tree), the keymap, the hover highlight, click and double click, the palette listing, and install and remove from git, in a real thurbox with real Fleet sessions |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/`, for a release |
 
 The e2e needs tmux, git, python3, and `thurbox`, `thurbox-cli`, `fleet` and

@@ -57,8 +57,8 @@ for line in inner:
 name_col = next(iter(cards.values()))["name"] if cards else 0
 orphans = [
     line for line in inner
-    if line.strip(" ▌") and not any(h in line for h in headers)
-    and not line[: name_col].strip(" ▌")
+    if line.strip(" ▌▏") and not any(h in line for h in headers)
+    and not line[: name_col].strip(" ▌▏")
 ]
 print(json.dumps({"cards": cards, "headers": headers, "orphans": orphans}))
 PY
@@ -151,6 +151,60 @@ python3 - "$ROOT/columns.json" <<'PY' || die "a session takes more than one row:
 import json, sys
 assert json.load(open(sys.argv[1]))["orphans"] == []
 PY
+
+log "the card under the pointer is highlighted, apart from the selected one"
+row_sgr() { tmux -L "$SOCKET" capture-pane -p -e -t cards | grep "$1" | head -1; }
+HOVER_NAME=""
+for name in docs-sweep rate-limit a-much-longer; do
+  read -r _ _ mark _ <<<"$(card_cells "$name")"
+  [ "$mark" = "▌" ] || { HOVER_NAME="$name"; break; }
+done
+[ -n "$HOVER_NAME" ] || die "every candidate card is selected"
+read -r _ HOVER_Y _ HOVER_X <<<"$(card_cells "$HOVER_NAME")"
+UNHOVERED="$(row_sgr "$HOVER_NAME")"
+pointer "$((HOVER_X + 1))" "$((HOVER_Y + 1))"
+for _ in $(seq 25); do
+  read -r _ _ mark _ <<<"$(card_cells "$HOVER_NAME")"
+  [ "$mark" = "▏" ] && break
+  sleep 0.2
+done
+[ "$mark" = "▏" ] || die "the card under the pointer ($HOVER_NAME) is not marked: '$mark'"
+[ "$(row_sgr "$HOVER_NAME")" != "$UNHOVERED" ] || die "the hovered card keeps its unhovered colours"
+SELECTED_SGR="$(tmux -L "$SOCKET" capture-pane -p -e -t cards | grep '▌' | head -1)"
+python3 - "$(row_sgr "$HOVER_NAME")" "$SELECTED_SGR" <<'PY' || die "the hovered card has the selected card's background"
+import re, sys
+def backgrounds(line):
+    return {m for m in re.findall(r"\x1b\[([0-9;]*)m", line) if "48;" in m}
+hovered, selected = backgrounds(sys.argv[1]), backgrounds(sys.argv[2])
+assert hovered, "the hovered card has no background"
+assert hovered != selected, (hovered, selected)
+PY
+pointer 2 2
+for _ in $(seq 25); do
+  read -r _ _ mark _ <<<"$(card_cells "$HOVER_NAME")"
+  [ "$mark" != "▏" ] && break
+  sleep 0.2
+done
+[ "$mark" != "▏" ] || die "the highlight stays after the pointer leaves the cards"
+[ "$(focused)" = status-cards ] || die "moving the pointer changed the focus to $(focused)"
+
+log "a click selects a card and a double click opens it"
+pointer_click() {
+  tmux -L "$SOCKET" send-keys -t cards -l "$(printf '\033[<0;%d;%dM\033[<0;%d;%dm' "$1" "$2" "$1" "$2")"
+}
+pointer_click "$((HOVER_X + 1))" "$((HOVER_Y + 1))"
+for _ in $(seq 25); do
+  read -r _ _ mark _ <<<"$(card_cells "$HOVER_NAME")"
+  [ "$mark" = "▌" ] && break
+  sleep 0.2
+done
+[ "$mark" = "▌" ] || die "a click on $HOVER_NAME did not select it"
+sleep 1
+pointer_click "$((HOVER_X + 1))" "$((HOVER_Y + 1))"
+pointer_click "$((HOVER_X + 1))" "$((HOVER_Y + 1))"
+wait_focus agent "a double click on $HOVER_NAME did not open it"
+send M-v
+wait_focus status-cards "alt+v did not bring focus back to the cards"
 
 log "the bottom border names the keys that work"
 wait_for 'needs you' "the bottom border shows no key hints"
