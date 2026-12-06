@@ -51,7 +51,10 @@ FLEET_PID=""
 cleanup() {
   tmux -L "$SOCKET" kill-server >/dev/null 2>&1 || true
   tmux -L "$THURBOX_SOCKET" kill-server >/dev/null 2>&1 || true
-  [ -n "$FLEET_PID" ] && kill "$FLEET_PID" >/dev/null 2>&1 || true
+  if [ -n "$FLEET_PID" ]; then
+    kill "$FLEET_PID" >/dev/null 2>&1 || true
+    wait "$FLEET_PID" 2>/dev/null || true
+  fi
   if [ -n "${KEEP:-}" ]; then echo "sandbox kept at $ROOT"; else rm -rf "$ROOT"; fi
 }
 trap cleanup EXIT INT TERM
