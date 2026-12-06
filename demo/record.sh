@@ -40,10 +40,6 @@ Sleep 1s
 Sleep 14s
 Type "n"
 Sleep 2s
-Type "v"
-Sleep 3s
-Type "v"
-Sleep 1500ms
 Type "t"
 Sleep 3s
 Alt+v

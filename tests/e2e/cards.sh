@@ -41,23 +41,26 @@ for y, line in enumerate(inner):
         if name not in found and name in line:
             found[name] = y
 AGE = re.compile(r"\d+[smhdwy]$")
-RIGHT = re.compile(r"(\d|%|━)$")
 cards = {}
 for name, y in found.items():
     title = inner[y].rstrip()
-    below = [inner[y + d] for d in (1, 2) if y + d < len(inner)]
+    after = title[title.index(name) + len(name):]
     cards[name] = {
         "name": width(title[: title.index(name)]),
         "age_end": width(title) if AGE.search(title) else None,
-        "detail": [width(line) - width(line.lstrip(" ▌")) for line in below if line.strip(" ▌")],
-        "right_end": [width(line.rstrip()) for line in below if RIGHT.search(line.rstrip())],
     }
 headers = {}
 for line in inner:
     for header in ("NEEDS YOU", "WORKING", "READY FOR REVIEW", "IDLE"):
         if header in line:
             headers[header] = width(line[: line.index(header)])
-print(json.dumps({"width": max(map(width, inner)) if inner else 0, "cards": cards, "headers": headers}))
+name_col = next(iter(cards.values()))["name"] if cards else 0
+orphans = [
+    line for line in inner
+    if line.strip(" ▌") and not any(h in line for h in headers)
+    and not line[: name_col].strip(" ▌")
+]
+print(json.dumps({"cards": cards, "headers": headers, "orphans": orphans}))
 PY
 columns() { capture | python3 "$COLUMNS_SCRIPT" "$@"; }
 
@@ -73,8 +76,7 @@ def same(what, values):
     values = [v for v in values if v is not None]
     assert len(set(values)) <= 1, f"{sys.argv[2]}: {what} sits in columns {values}"
 same("the name", [c["name"] for c in cards.values()])
-same("the lines under a name", [d for c in cards.values() for d in c["detail"]] + [cards["rate-limit"]["name"]])
-same("the right-hand fields", [e for c in cards.values() for e in c["right_end"] + [c["age_end"]]])
+same("the age", [c["age_end"] for c in cards.values()])
 same("the group headers", list(layout["headers"].values()))
 PY
 }
@@ -143,11 +145,12 @@ for line in frame[top + 1:]:
 send M-v
 wait_focus status-cards "alt+v from the tree did not focus the cards"
 
-log "v folds the cards to compact rows and back"
-send v
-wait_for 'compact' "v did not show compact rows"
-send v
-wait_for ' cards ' "v did not bring the cards back"
+log "one session is one row: the expanded view is gone"
+columns auth-refactor rate-limit a-much-longer docs-sweep >"$ROOT/columns.json"
+python3 - "$ROOT/columns.json" <<'PY' || die "a session takes more than one row: $(cat "$ROOT/columns.json")"
+import json, sys
+assert json.load(open(sys.argv[1]))["orphans"] == []
+PY
 
 log "the bottom border names the keys that work"
 wait_for 'needs you' "the bottom border shows no key hints"
@@ -171,11 +174,12 @@ rows = actions if isinstance(actions, list) else actions.get("actions", [])
 ours = {a["name"]: a for a in rows if a.get("owner") == "status-cards"}
 for name, chord in {
     "status-cards.switch": "alt+v", "status-cards.leave": "esc", "status-cards.tree": "t",
-    "status-cards.density": "v", "status-cards.next_attention": "n",
+    "status-cards.next_attention": "n",
 }.items():
     assert name in ours, f"{name} is not listed"
     assert chord in (ours[name].get("chords") or []), f"{name} is not bound to {chord}"
     assert ours[name].get("description"), f"{name} has no description"
+assert "status-cards.density" not in ours, "the density action is still declared"
 PY
 
 log "install and remove from git"

@@ -23,15 +23,14 @@ local GROUPS = {
   { title = "IDLE", role = "status_idle" },
 }
 
-local GAUGE_COLS = 4
 local AGE_COLS = 3
 local CTX_COLS = 8
-local DIFF_COLS = 9
-local CPU_COLS = 8
+local NAME_SHARE = 0.55
+local NAME_MIN_COLS = 12
+local MIN_DOING_COLS = 6
 local GLYPH_GAP = 2
 local FOLD_COLS = 2
 local TREE_DEPTH_BASE = { flat = 1, host = 2, repo = 3 }
-local MIN_TEXT_COLS = 8
 local CONTEXT_WARN_RATIO = 0.7
 local RIGHT_MARGIN = 1
 local AGE_UNITS = {
@@ -42,17 +41,11 @@ local AGE_UNITS = {
   { below = 86400 * 7 * 100, seconds = 86400 * 7, suffix = "w" },
   { below = 86400 * 365 * 100, seconds = 86400 * 365, suffix = "y" },
 }
-local COUNT_UNITS = {
-  { below = 1000, scale = 1, suffix = "" },
-  { below = 100000, scale = 1000, suffix = "k" },
-  { below = 100000000, scale = 1000000, suffix = "m" },
-}
 local SLIDE_SECONDS = 0.6
 local PULSE_SECONDS = 2
 local PULSE_HZ = 4
 local PULSE_BRIGHT = 0.35
 local PULSE_DIM = 0.12
-local TRACK_TINT = 0.22
 local RULE_TINT = 0.35
 local HINT_MARGIN = 2
 
@@ -78,7 +71,6 @@ local FORWARDED = {
 
 local HINTS = {
   { action = NAME .. ".next_attention", label = "needs you" },
-  { action = NAME .. ".density", label = "view" },
   { action = NAME .. ".tree", label = "tree" },
   { action = NAME .. ".leave", label = "back" },
 }
@@ -111,20 +103,8 @@ local function shown_y(id, now)
   return math.floor(from + (to - from) * eased(progress) + 0.5)
 end
 
-local function track_motion(rows, now, mode)
-  if motion.mode ~= mode then
-    motion = {
-      mode = mode,
-      target = {},
-      from = {},
-      started = {},
-      status = motion.status,
-      changed = motion.changed,
-      changed_ms = motion.changed_ms,
-    }
-  end
+local function track_motion(rows, now)
   local next_motion = {
-    mode = mode,
     target = {},
     from = {},
     started = {},
@@ -185,10 +165,6 @@ local function grouped()
   return cards, members
 end
 
-local function compact()
-  return state.compact == true
-end
-
 local function age(session)
   local since = session.status_since_ms or motion.changed_ms[session.id]
   if not since then
@@ -233,39 +209,6 @@ local function percent(value)
   return padded_left(math.floor(math.min(value, 999) + 0.5) .. "%", 4)
 end
 
-local function count(value)
-  for _, unit in ipairs(COUNT_UNITS) do
-    if value < unit.below then
-      return math.floor(value / unit.scale) .. unit.suffix
-    end
-  end
-  return "99m"
-end
-
-local function gauge_spans(ratio)
-  local halves = math.floor(ratio * GAUGE_COLS * 2 + 0.5)
-  local whole = math.floor(halves / 2)
-  local half = halves % 2 == 1 and "╸" or ""
-  local track_cols = GAUGE_COLS - whole - widgets.len(half)
-  local colour = context_colour(ratio)
-  return {
-    { text = string.rep("━", whole) .. half, style = { fg = colour } },
-    { text = string.rep("━", track_cols), style = { fg = theme.tint(colour, TRACK_TINT) } },
-  }
-end
-
-local function place(session)
-  local parts = {}
-  if session.host and session.host ~= "" then
-    parts[#parts + 1] = session.host
-  end
-  parts[#parts + 1] = session.repo or session.cwd or ""
-  if session.branch and session.branch ~= "" then
-    parts[#parts + 1] = session.branch
-  end
-  return table.concat(parts, " · ")
-end
-
 local function doing(session)
   if session.status == "blocked" and session.notification then
     return session.notification
@@ -286,27 +229,6 @@ local function cols(spans)
     total = total + widgets.len(span.text)
   end
   return total
-end
-
-local function line(selected, lead, text, text_style, right, width)
-  local gap = cols(right) > 0 and 1 or 0
-  local fixed = cols({ marker(selected), lead }) + cols(right) + RIGHT_MARGIN
-  local shown = widgets.truncate(text, math.max(1, width - fixed - gap))
-  local spans = {
-    marker(selected),
-    lead,
-    { text = shown, style = text_style },
-    { text = string.rep(" ", math.max(0, width - fixed - widgets.len(shown))) },
-  }
-  for _, span in ipairs(right) do
-    spans[#spans + 1] = span
-  end
-  spans[#spans + 1] = { text = string.rep(" ", RIGHT_MARGIN) }
-  return spans
-end
-
-local function indent(columns)
-  return { text = string.rep(" ", columns.lead) }
 end
 
 local function blank(columns)
@@ -337,11 +259,6 @@ local function any_session(test)
   return false
 end
 
-local function has_diff(session)
-  local git = session.git
-  return git ~= nil and (git.insertions > 0 or git.deletions > 0)
-end
-
 local function tree_shape()
   local kinds = {}
   for _, item in ipairs(session_model.build(thurbox.sessions or {}, nil, false, true)) do
@@ -358,23 +275,21 @@ end
 local function columns_for(width)
   local base, heading = tree_shape()
   local lead = base + GLYPH_GAP + 1
-  local room = width - 1 - lead - RIGHT_MARGIN - 1 - MIN_TEXT_COLS
-  local ctx = room >= CTX_COLS
+  local fixed = 1 + lead + 1 + AGE_COLS + RIGHT_MARGIN
+  local ctx = width - fixed - CTX_COLS - 1 >= NAME_MIN_COLS
     and any_session(function(session)
       return context_ratio(session.id) ~= nil
     end)
-  local diff = room >= DIFF_COLS and any_session(has_diff)
-  local cpu_room = room - (diff and DIFF_COLS + 1 or 0)
+  local text = width - fixed - (ctx and CTX_COLS + 1 or 0)
+  local name = math.max(math.min(NAME_MIN_COLS, text), math.floor(text * NAME_SHARE))
+  local doing_cols = text - name - 1
   return {
     heading = heading,
     lead = lead,
     ctx = ctx,
-    gauge = ctx and room >= CTX_COLS + 1 + GAUGE_COLS,
-    diff = diff,
-    cpu = cpu_room >= CPU_COLS and any_session(function(session)
-      return measured(session.id).cpu_percent ~= nil
-    end),
-    compact_ctx = ctx and room >= CTX_COLS + 1 + AGE_COLS,
+    text = text,
+    name = doing_cols >= MIN_DOING_COLS and name or text,
+    doing = doing_cols >= MIN_DOING_COLS and doing_cols or 0,
   }
 end
 
@@ -386,73 +301,37 @@ local function ctx_slot(session_id)
   return labelled("ctx", percent(ratio * 100), context_colour(ratio))
 end
 
-local function gauge_slot(session_id)
-  local ratio = context_ratio(session_id)
-  return ratio and gauge_spans(ratio) or blank(GAUGE_COLS)
-end
-
-local function cpu_slot(session_id)
-  local cpu = measured(session_id).cpu_percent
-  if not cpu then
-    return blank(CPU_COLS)
-  end
-  return labelled("cpu", percent(cpu), theme.secondary)
-end
-
-local function diff_slot(git)
-  if not has_diff({ git = git }) then
-    return blank(DIFF_COLS)
-  end
-  local added = "+" .. count(git.insertions)
-  local removed = " -" .. count(git.deletions)
-  return {
-    {
-      text = padded_left(added .. removed, DIFF_COLS):sub(1, -#removed - 1),
-      style = { fg = theme.role("diff_added") },
-    },
-    { text = removed, style = { fg = theme.role("diff_removed") } },
-  }
-end
-
 local function age_slot(session)
   return { { text = padded_left(age(session), AGE_COLS), style = { fg = theme.muted } } }
 end
 
-local function headline(session, ctx, width, selected, right, columns)
+local function padded(text, columns)
+  local shown = widgets.truncate(text, math.max(1, columns))
+  return shown .. string.rep(" ", math.max(0, columns - widgets.len(shown)))
+end
+
+local function row_line(session, group, ctx, selected, columns)
   local status =
     ui.status(session.status, ctx.elapsed, ui.printing(session.id), session.status_source)
   local lead = string.rep(" ", columns.lead - GLYPH_GAP) .. status.glyph
   lead = lead .. string.rep(" ", math.max(0, columns.lead - widgets.len(lead)))
-  local glyph = { text = lead, style = { fg = status.color } }
-  return line(selected, glyph, session.name, { fg = theme.text, bold = true }, right, width)
-end
-
-local function title_line(session, ctx, width, selected, columns)
-  return headline(session, ctx, width, selected, age_slot(session), columns)
-end
-
-local function compact_line(session, ctx, width, selected, columns)
-  local right = columns.compact_ctx and joined(ctx_slot(session.id), age_slot(session))
-    or age_slot(session)
-  return headline(session, ctx, width, selected, right, columns)
-end
-
-local function place_line(session, width, selected, columns)
-  local right = {}
-  if columns.ctx then
-    right = columns.gauge and joined(ctx_slot(session.id), gauge_slot(session.id))
-      or ctx_slot(session.id)
+  local spans = {
+    marker(selected),
+    { text = lead, style = { fg = status.color } },
+    { text = padded(session.name, columns.name), style = { fg = theme.text, bold = true } },
+  }
+  if columns.doing > 0 then
+    local tone = session.status == "blocked" and theme.role(group.role) or theme.muted
+    spans[#spans + 1] = { text = " " }
+    spans[#spans + 1] = { text = padded(doing(session), columns.doing), style = { fg = tone } }
   end
-  return line(selected, indent(columns), place(session), { fg = theme.muted }, right, width)
-end
-
-local function activity_line(session, group, width, selected, columns)
-  local tone = session.status == "blocked" and theme.role(group.role) or theme.secondary
-  local right = joined(
-    columns.diff and diff_slot(session.git) or {},
-    columns.cpu and cpu_slot(session.id) or {}
-  )
-  return line(selected, indent(columns), doing(session), { fg = tone }, right, width)
+  spans[#spans + 1] = { text = " " }
+  local right = columns.ctx and joined(ctx_slot(session.id), age_slot(session)) or age_slot(session)
+  for _, span in ipairs(right) do
+    spans[#spans + 1] = span
+  end
+  spans[#spans + 1] = { text = string.rep(" ", RIGHT_MARGIN) }
+  return spans
 end
 
 local function header_line(group, count, width, columns)
@@ -465,21 +344,9 @@ local function header_line(group, count, width, columns)
   }
 end
 
-local function card_lines(session, group, ctx, width, selected, columns)
-  if compact() then
-    return { compact_line(session, ctx, width, selected, columns) }
-  end
-  return {
-    title_line(session, ctx, width, selected, columns),
-    place_line(session, width, selected, columns),
-    activity_line(session, group, width, selected, columns),
-  }
-end
-
 local function layout(members, ctx, width, selected_id)
   local rows = {}
   local y = 0
-  local spaced = not compact()
   local columns = columns_for(width)
   for index, group in ipairs(GROUPS) do
     local sessions = members[index]
@@ -489,15 +356,12 @@ local function layout(members, ctx, width, selected_id)
       end
       rows[#rows + 1] = { y = y, lines = { header_line(group, #sessions, width, columns) } }
       y = y + 1
-      for nth, session in ipairs(sessions) do
+      for _, session in ipairs(sessions) do
         local selected = session.id == selected_id
-        local lines = card_lines(session, group, ctx, width, selected, columns)
+        local lines = { row_line(session, group, ctx, selected, columns) }
         rows[#rows + 1] =
           { y = y, lines = lines, session = session, group = group, selected = selected }
-        y = y + #lines
-        if spaced and nth < #sessions then
-          y = y + 1
-        end
+        y = y + 1
       end
     end
   end
@@ -747,7 +611,6 @@ return {
       desc = "open the session in the agent pane",
       group = "Cards",
     },
-    { key = "v", action = NAME .. ".density", desc = "cards or compact rows", group = "Cards" },
     {
       key = "n",
       action = NAME .. ".next_attention",
@@ -788,7 +651,6 @@ return {
     { action = NAME .. ".page_up", desc = "a page of cards up" },
     { action = NAME .. ".page_down", desc = "a page of cards down" },
     { action = NAME .. ".open", desc = "open the selected session in the agent pane" },
-    { action = NAME .. ".density", desc = "switch the cards between full and compact rows" },
     { action = NAME .. ".next_attention", desc = "select the next session that needs you" },
     { action = NAME .. ".start", desc = "start the selected stopped session" },
     { action = NAME .. ".pause", desc = "pause the selected running session" },
@@ -832,9 +694,9 @@ return {
       }
     else
       local rows, total = layout(members, ctx, inner_width, chosen:id())
-      page_cards = math.max(1, math.floor((height - 2) / (compact() and 1 or 4)))
+      page_cards = math.max(1, height - 2)
       local now = ctx.elapsed or 0
-      track_motion(rows, now, compact() and "compact" or "cards")
+      track_motion(rows, now)
       content = paint(rows, total, height - 2, now)
     end
 
@@ -842,7 +704,7 @@ return {
       title = "Sessions",
       focused = ctx.focused,
       overlay_right = {
-        { text = compact() and " compact " or " cards ", style = { fg = theme.muted } },
+        { text = " cards ", style = { fg = theme.muted } },
       },
       body = content,
     })
@@ -895,10 +757,6 @@ return {
     end
     if action == NAME .. ".tree" then
       show_tree()
-      return true
-    end
-    if action == NAME .. ".density" then
-      state.compact = not compact()
       return true
     end
     local cards = grouped()

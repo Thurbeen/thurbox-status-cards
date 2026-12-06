@@ -35,30 +35,27 @@ Sessions are grouped by state:
 - **READY FOR REVIEW**: done.
 - **IDLE**: everything else.
 
-Each card has three lines:
+Each session is one row:
 
-1. The state glyph, the name, and how long the session has been in that state.
-   When Fleet does not say, the age counts from the change the cards saw.
-2. The host (when it is not local), the repo and the branch. On the right,
-   `ctx 72%` and a thin gauge: how much of its context window the agent has
-   used, when the agent reports it. Both turn to the warning colour past 70%.
-3. What the agent says it is doing. On the right, the uncommitted lines added
-   and removed (`+41 -12`), and `cpu 12%` when thurbox measures the session's
-   CPU use and the line has room.
+- the state glyph and the name;
+- what the agent says it is doing (for a blocked session, what it is waiting
+  for), when the column has room for it;
+- `ctx 72%`, how much of its context window the agent has used, when any agent
+  reports it; it turns to the warning colour past 70%;
+- how long the session has been in its state. When Fleet does not say, the
+  age counts from the change the cards saw.
 
-Every field keeps its column from card to card. The glyph and the name sit in
-the columns the session tree gives them, host and repo indent included, so
+Every field keeps its column from row to row. The glyph and the name sit in the
+columns the session tree gives them, host and repo indent included, so
 switching between the two does not move them. Group headers start where the
-tree's repo headings do. The age, `ctx`, the gauge, the line counts and `cpu`
-each have a fixed width, right-aligned to one edge, so a longer name, age or
-count never moves them. A field no session has is left out. A field some
-sessions lack is left blank on their cards. A narrow column drops `cpu` first,
-then the gauge.
+tree's repo headings do. The name and the activity each get a fixed share of
+the row, and `ctx` and the age have a fixed width, right-aligned to one edge, so
+a longer name, age or count never moves them. A field no session has is left
+out, and a field some sessions lack is left blank on their rows.
 
-A card slides to its new group when its state changes, and its background
-pulses for two seconds. Its selection moves with it. `v` folds every card to
-one line, which keeps `ctx` and the age. The bottom border shows the keys that
-fit.
+A row slides to its new group when its state changes, and its background
+pulses for two seconds. Its selection moves with it. The bottom border shows
+the keys that fit.
 
 ## Keys
 
@@ -74,7 +71,6 @@ palette (`ctrl+space`, keys view) lists every action.
 | `g` / `G` | first or last card | cards |
 | `pageup` / `pagedown` | a page of cards up or down | cards |
 | `enter` | open the session in the agent pane | cards |
-| `v` | cards or compact rows | cards |
 | `n` | next session that needs you (blocked, failed, unreachable or done) | cards |
 | `s` | start a stopped session | cards |
 | `p` | pause a running session | cards |
