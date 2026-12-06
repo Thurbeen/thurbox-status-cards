@@ -141,7 +141,8 @@ Offers:
 | `store.menu` | `{ at = { x, y }, items = { ... }, target = session_id, target_argument = "session_id" }` on a right click; without `target` on empty space |
 
 It runs `command("focus")`, `command("message")` and `command("action")`
-with a `sessions.*` action and the selected `session`. It writes the
+with a `sessions.*` action and the selected `session`. The menu on empty
+space offers thurbox's own `new_session.open`. It writes the
 `store` keys `selected`, `menu` and `focus_session` (only to clear it), and
 exposes no file or CLI.
 
@@ -150,7 +151,7 @@ exposes no file or CLI.
 | Command | Proves |
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
-| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh demo/record.sh` | The scripts are sound |
+| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh` | The scripts are sound |
 | `tests/e2e/cards.sh` | The pane works in a real thurbox with real Fleet sessions, and installs and removes from git |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/` for a release |
 
