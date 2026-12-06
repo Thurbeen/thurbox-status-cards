@@ -12,6 +12,13 @@ die() {
     printf '%s\n' '--- last frame ---' >&2
     capture >&2 || true
   fi
+  if [ -n "${FLEET_DIR:-}" ] && [ -f "$FLEET_DIR/up.log" ]; then
+    printf '%s\n' '--- fleet up ---' >&2
+    tail -n 40 "$FLEET_DIR/up.log" >&2 || true
+    printf '%s\n' '--- fleet tasks ---' >&2
+    fleet list task 2>&1 | head -c 6000 >&2 || true
+    for task in auth-refactor rate-limit; do fleet status task "$task" 2>&1 | head -40 >&2 || true; done
+  fi
   exit 1
 }
 
