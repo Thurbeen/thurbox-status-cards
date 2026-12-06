@@ -109,12 +109,49 @@ The column shows the tree again.
   publishes, and listens for the `focus.pane` event.
 - Linux and macOS. Only Linux is tested.
 
+## Interface
+
+The pane knows no other mod. This is everything it reads and offers, for
+anyone wiring it to something else.
+
+Reads:
+
+| Input | Shape |
+| --- | --- |
+| Settings | none |
+| `thurbox.sessions` | each session's `id`, `name`, `status`, `status_source`, `status_since_ms`, `activity`, `state_why`, `notification`, `keep_alive`, and `host`, `repo` and `repos`, which set the columns the session tree uses |
+| `thurbox.metrics.sessions[id].agent.context_used_percent` | number, shown as `ctx` |
+| `thurbox.hover`, `thurbox.focus`, `thurbox.registry.keys`, `.commands` | thurbox's own snapshot |
+| Event `focus.pane` | `payload.to`, the pane that took focus |
+| `store.selected` | a session id; the cards select that card |
+| `store.focus_session` | a session id; the cards select that card and set the key back to `nil` |
+| `store["sessions.menu_extra"]` | `{ [owner] = { { label = string, action = string } \| "sep", ... } }`; entries whose action is declared join the session menu |
+| The session tree, `mods/10_sessions.lua` | thurbox's shipped pane `sessions`; the cards need its actions `sessions.open`, `sessions.rename`, `sessions.editor`, `sessions.start`, `sessions.pause`, `sessions.keep_alive`, `sessions.restart`, `sessions.restart_fresh` and `sessions.delete` |
+
+Offers:
+
+| Output | Shape |
+| --- | --- |
+| Pane | `status-cards` in the `sessions` slot, `slot_mode = "switch"`, order 5 |
+| Actions | `status-cards.switch`, `.next`, `.previous`, `.first`, `.last`, `.page_up`, `.page_down`, `.open`, `.next_attention`, `.start`, `.pause`, `.keep_alive`, `.restart`, `.tree` and `.leave`, all in the command palette |
+| Action `status-cards.select` | argument `session_id`, string, required; selects that card |
+| Keys | `alt+v`, global, runs `status-cards.switch`; the rest are scoped to the cards, see [Keys and palette actions](#keys-and-palette-actions) |
+| Pill | **Cards**, runs `status-cards.switch` |
+| `store.selected` | the selected card's session id |
+| `store.menu` | `{ at = { x, y }, items = { ... }, target = session_id, target_argument = "session_id" }` on a right click; without `target` on empty space |
+
+It runs `command("focus")`, `command("message")` and `command("action")`
+with a `sessions.*` action and the selected `session`. The menu on empty
+space offers thurbox's own `new_session.open`. It writes the
+`store` keys `selected`, `menu` and `focus_session` (only to clear it), and
+exposes no file or CLI.
+
 ## Develop
 
 | Command | Proves |
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
-| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh demo/record.sh` | The scripts are sound |
+| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh` | The scripts are sound |
 | `tests/e2e/cards.sh` | The pane works in a real thurbox with real Fleet sessions, and installs and removes from git |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/` for a release |
 

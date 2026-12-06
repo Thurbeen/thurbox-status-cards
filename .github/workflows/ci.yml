@@ -31,7 +31,8 @@ jobs:
         run: diff -u .thurbox/thurbox.yml thurbox.yml
       - run: selene .
       - run: stylua --check .
-      - run: shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh demo/record.sh
+      - run: shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh
+      - run: tests/independence.sh
 
   e2e:
     name: End to end

@@ -15,8 +15,7 @@ as cards grouped by what each session needs. Read README.md first.
 - The pane declares no capability. It acts on a session only by handing the
   action to the session tree (`sessions.*`), so the tree's confirmations apply.
 - Theme roles only, and `pure = true`.
-- Keys follow the shared keymap of the thurbox look mods: one global chord,
-  `alt+v`; every other key is scoped to the cards. Every action has a palette
+- One global chord, `alt+v`; every other key is scoped to the cards. Every action has a palette
   command.
 - Fields keep fixed columns, and the glyph, name and headers use the session
   tree's columns. `tests/e2e/cards.sh` checks both.
@@ -29,6 +28,7 @@ as cards grouped by what each session needs. Read README.md first.
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays in the sandbox |
 | `tests/e2e/cards.sh` | The pane in a real thurbox with real Fleet sessions |
+| `tests/independence.sh` | No other mod is named or reached, and README.md has its Interface |
 
 The e2e runs under a throwaway HOME. Inside a thurbox session,
 `THURBOX_CONFIG_DIR` points at the real config; the script unsets it and
