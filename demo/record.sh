@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-#
-# Records the demo GIF and MP4 from the working copy in the e2e sandbox.
-# The files are release assets, never committed.
-#
-#   demo/record.sh [out-dir]          # default: .demo/
-#   THURBOX_BIN=/dir/with/release/binaries demo/record.sh
 set -euo pipefail
 
 OUT="$(mkdir -p "${1:-$(dirname "$0")/../.demo}" && cd "${1:-$(dirname "$0")/../.demo}" && pwd)"
