@@ -19,17 +19,18 @@ as cards grouped by what each session needs. Read README.md first.
   key's action is also a palette command.
 - Fields keep fixed columns, and the glyph, name and headers use the session
   tree's columns. `tests/e2e/cards.sh` checks both.
-- Media (GIF, video) is never committed. `demo/record.sh` writes it to
-  `.demo/`, and a release carries it.
+- Media (GIF, video, screenshots) is never committed. `demo/record.sh`
+  records in the Doom theme into `.demo/`, and a release carries it.
 
 ## Tests
 
 | Command | Proves |
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays in the sandbox |
-| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh` | The scripts are sound |
+| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh tests/media.sh demo/record.sh` | The scripts are sound |
 | `tests/e2e/cards.sh` | The pane in a real thurbox with real Fleet sessions |
 | `tests/independence.sh` | No other mod is required or linked, and README.md has its Interface |
+| `tests/media.sh` | No media is committed, and the demo records in the Doom theme |
 
 The e2e runs under a throwaway HOME. Inside a thurbox session,
 `THURBOX_CONFIG_DIR` points at the real config; the script unsets it and

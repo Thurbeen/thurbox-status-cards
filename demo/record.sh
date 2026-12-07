@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-#
-# Records the demo GIF and MP4 from the working copy in the e2e sandbox.
-# The files are release assets, never committed.
-#
-#   demo/record.sh [out-dir]          # default: .demo/
-#   THURBOX_BIN=/dir/with/release/binaries demo/record.sh
 set -euo pipefail
 
 OUT="$(mkdir -p "${1:-$(dirname "$0")/../.demo}" && cd "${1:-$(dirname "$0")/../.demo}" && pwd)"
@@ -14,6 +8,7 @@ command -v vhs >/dev/null || { echo "vhs not found" >&2; exit 1; }
 . "$(dirname "$0")/../tests/lib/sandbox.sh"
 
 thurbox-cli mod check --json >/dev/null || die "mod check failed"
+printf '{"theme": "doom"}\n' >"$(dirname "$UI_DIR")/interface.json"
 cat >"$ROOT/tmux.conf" <<'CONF'
 set -g status off
 set -g default-terminal tmux-256color

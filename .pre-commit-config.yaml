@@ -15,12 +15,17 @@ repos:
         files: \.lua$
       - id: shellcheck
         name: shellcheck
-        entry: shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh demo/record.sh
+        entry: shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh tests/media.sh demo/record.sh
         language: system
         pass_filenames: false
         files: \.sh$
       - id: independence
         name: independence
         entry: tests/independence.sh
+        language: system
+        pass_filenames: false
+      - id: media
+        name: media
+        entry: tests/media.sh
         language: system
         pass_filenames: false
