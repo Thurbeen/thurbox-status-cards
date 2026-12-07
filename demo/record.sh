@@ -14,6 +14,7 @@ command -v vhs >/dev/null || { echo "vhs not found" >&2; exit 1; }
 . "$(dirname "$0")/../tests/lib/sandbox.sh"
 
 thurbox-cli mod check --json >/dev/null || die "mod check failed"
+printf '{"theme": "doom"}\n' >"$(dirname "$UI_DIR")/interface.json"
 cat >"$ROOT/tmux.conf" <<'CONF'
 set -g status off
 set -g default-terminal tmux-256color
