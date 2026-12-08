@@ -16,6 +16,7 @@ thurbox-cli mod check
 ```
 
 `thurbox-cli mod update` fetches a newer version.
+`RECIPE.md` tells the agent that installs the mod what it needs and offers.
 
 You do not edit `layout.lua`.
 `mod check` passes with a warning that `10_sessions.lua` has no pill of its
@@ -154,8 +155,9 @@ exposes no file or CLI.
 | Command | Proves |
 | --- | --- |
 | `selene . && stylua --check .` | The Lua is sound and stays inside the mod sandbox |
-| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh tests/media.sh demo/record.sh` | The scripts are sound |
+| `shellcheck -x tests/e2e/cards.sh tests/lib/sandbox.sh tests/independence.sh tests/media.sh tests/recipe.sh demo/record.sh` | The scripts are sound |
 | `tests/independence.sh` | No other mod is required or linked, and this README has its Interface |
+| `tests/recipe.sh` | mod.toml's `[agent]` and RECIPE.md follow thurbox's recipe contract |
 | `tests/media.sh` | No media is committed, and the demo records in the Doom theme |
 | `tests/e2e/cards.sh` | The pane works in a real thurbox with real Fleet sessions, and installs and removes from git |
 | `demo/record.sh` | Records `demo.gif` and `demo.mp4` into `.demo/` for a release |
